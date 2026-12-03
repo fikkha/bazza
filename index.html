@@ -523,6 +523,28 @@ nav.tabs .hm .c{background:linear-gradient(150deg,#FF6FAE,#D6337A);box-shadow:0 
 @keyframes hrt{0%{opacity:0;transform:translateY(6px) scale(.5)}30%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-14px) scale(1.1)}}
 @media (prefers-reduced-motion:reduce){.logo.pet .pc,.logo.pet .hrt{animation:none}}
 .splash>.fkby{position:absolute!important;bottom:calc(26px + env(safe-area-inset-bottom))}
+/* ===== البحث داخل التطبيق ===== */
+.topband>.tbb{margin-inline-start:auto;display:flex;flex-direction:column;gap:6px}
+.sheet-bg.srbg{align-items:flex-start;padding-top:calc(8px + env(safe-area-inset-top))}
+.srbg .sheet.srs{border-radius:20px;margin:0 8px;padding:10px 12px 12px;max-height:calc(100dvh - 24px - env(safe-area-inset-top));display:flex;flex-direction:column;animation:fade .18s}
+.srs .sbar{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding-inline:12px 5px;height:46px;flex:none}
+.srs .sbar>svg{width:18px;height:18px;flex:none;color:var(--muted)}
+.srs input{flex:1;min-width:0;height:44px;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:16px}
+.srs input::-webkit-search-cancel-button{display:none}
+.srs .sx{width:36px;height:36px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--muted);background:none;border:0}
+.srs .sx svg{width:18px;height:18px}
+.srs .sres{overflow-y:auto;margin-top:4px;min-height:0}
+.srs .sg{font-size:12px;font-weight:600;color:var(--muted);margin:8px 4px 2px}
+.srs .sr{display:flex;align-items:center;gap:10px;width:100%;padding:6px;border-radius:12px;text-align:start;background:none;border:0;color:var(--ink);font:inherit;cursor:pointer}
+.srs .sr:hover,.srs .sr:focus-visible{background:var(--card2);outline:0}
+.srs .sr .si2{width:34px;height:34px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff}
+.srs .sr .si2 svg{width:18px;height:18px}
+.srs .sr .st2{flex:1;min-width:0;line-height:1.3}.srs .sr .st2 b{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srs .sr .st2 small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srs .smore{justify-content:center;color:var(--muted);font-size:13px}
+.srs .snone{padding:14px 6px 6px;text-align:center;color:var(--muted);font-size:14px;line-height:1.7}.srs .snone b{color:var(--ink)}
+.srhl{animation:srhl 1.6s ease-out}@keyframes srhl{0%,40%{box-shadow:0 0 0 3px var(--blue)}100%{box-shadow:0 0 0 0 transparent}}
+@media (min-width:760px){.sheet-bg.srbg{align-items:flex-start;padding-top:8vh}.srbg .sheet.srs{max-width:640px;max-height:80vh;margin:0 auto}}
 </style>
 </head>
 <body>
@@ -572,6 +594,7 @@ const I={
  grid:sv('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'),
  file:sv('<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/>'),
  down:sv('<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>'),
+ search:sv('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
 };
 const NOTCH=`<svg viewBox="0 0 12 12" width="11" height="11"><path d="M2 8V2h6" stroke="#F5B800" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
@@ -761,7 +784,7 @@ const tl=t=>X(t[2][0],t[2][1]);
 function notifs(){const out=[],now=Date.now();S.drafts.forEach(d=>{if(d.status==='scheduled'&&d.when&&d.when-now<3600e3&&now-d.when<7*864e5)out.push({c:d.when<now?'red':'blue',ic:'clock',t:(d.when<now?X('فات وقت نشر: ','Past posting time: '):X('قرب وقت نشر: ','Time to post soon: '))+P[d.plat].n+' · '+fmtDT(d.when),id:d.id});if(d.status==='handed')out.push({c:'amber',ic:'share',t:X('نشرتها في ','Did you post it on ')+P[d.plat].n+X('؟ أكّد هني','? Confirm here'),id:d.id})});return out}
 function shell(){const nn=notifs().length;let title='',body;
  if(tab==='home')body=homeV();else if(tab==='drafts'){title=X('مسوداتي','Drafts');body=draftsV()}else if(tab==='cal'){title=X('تقويم المحتوى','Content calendar');body=calV()}else if(tab==='plats'){title=X('المنصات','Platforms');body=platsV()}else if(tab==='log'){title=X('السجل','History');body=logV()}else{title=X('حسابي','Account');body=meV()}
- return `${tab==='home'?'':`<header class="head">${LOGO(32,'')}<div class="t">${title}</div><button class="hb" data-a="notifs" aria-label="${X('التنبيهات','Alerts')}">${I.bell}${nn?`<span class="badge">${nn}</span>`:''}</button></header>`}
+ return `${tab==='home'?'':`<header class="head">${LOGO(32,'')}<div class="t">${title}</div><button class="hb" data-a="search" aria-label="${X('بحث','Search')}">${I.search}</button><button class="hb" data-a="notifs" aria-label="${X('التنبيهات','Alerts')}">${I.bell}${nn?`<span class="badge">${nn}</span>`:''}</button></header>`}
  <main class="${tab==='home'?'mhome':''}">${body}</main>
  <nav class="tabs">${TABS.map(t=>t[0]==='home'?`<button class="hm ${tab==='home'?'on':''}" data-a="tab" data-v="home"><span class="c">${t[1]}</span><span>${tl(t)}</span></button>`:`<button class="${tab===t[0]?'on':''}" data-a="tab" data-v="${t[0]}">${t[1]}<span>${tl(t)}</span></button>`).join('')}</nav>
  ${tab==='home'&&showName?namePromptV():''}`}
@@ -779,7 +802,7 @@ function homeV(){const nn=notifs().length,d=new Date();const an=homeAnim?'':' an
  const dr=S.drafts.filter(x=>x.status!=='cancel').sort((a,b)=>b.at-a.at);const W=Array.from({length:7},(_,i)=>dayStart(i));const wk=W.reduce((n,x)=>n+onDay(x).length,0);
  const sqN=(a,v,ic,l)=>`<button class="ms" data-a="${a}" data-v="${v}"><span class="ic" style="background:color-mix(in srgb,var(--h) 14%,var(--card));color:var(--h)">${I[ic]}</span><span class="nm2">${l}</span></button>`;
  return `<div class="quad${an}">
- <div class="topband">${LOGO(64)}<div class="nm"><b class="wm3d">BAZZA</b><span>${d.toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'})}</span></div><button class="hb" data-a="notifs" aria-label="${X('التنبيهات','Alerts')}">${I.bell}${nn?`<span class="badge">${nn}</span>`:''}</button></div>
+ <div class="topband">${LOGO(64)}<div class="nm"><b class="wm3d">BAZZA</b><span>${d.toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'})}</span></div><div class="tbb"><button class="hb" data-a="search" aria-label="${X('بحث','Search')}">${I.search}</button><button class="hb" data-a="notifs" aria-label="${X('التنبيهات','Alerts')}">${I.bell}${nn?`<span class="badge">${nn}</span>`:''}</button></div></div>
  <section class="qc" style="--h:${HUE.new}"><span class="wm">${I.spark}</span><div class="qh"><span class="qi">${I.spark}</span><span class="tt"><b>${X('منشور جديد','New post')}</b><small>${X('الصق فكرتك أو اختار صور — ','Paste an idea or pick media — ')+AI.label()}</small></span></div><div class="rowx"><div class="mini fill">${sqN('compose','paste','paste',X('الصق','Paste'))}${sqN('compose','media','image',X('صور','Media'))}${sqN('compose','type','pen',X('اكتب','Write'))}${sqN('reply','','reply',X('رد','Reply'))}</div></div></section>
  ${band('drafts',I.layers,X('مسوداتي','My drafts'),dr.length?X(`${dr.filter(x=>x.status==='draft').length} مسودة · ${dr.filter(x=>x.status==='scheduled').length} مجدولة`,`${dr.filter(x=>x.status==='draft').length} drafts · ${dr.filter(x=>x.status==='scheduled').length} scheduled`):X('ما في مسودات للحين','No drafts yet'),'drafts',dr.slice(0,10).map(sqD),msAdd('compose','type',I.plus,X('جديد','New')),X('أول فكرة تكتبها تطلع هني','Your first idea shows here'))}
  ${band('cal',I.cal,X('تقويم المحتوى','Content calendar'),wk?X(`${wk} منشور بالأيام السبعة الجاية`,`${wk} posts in the next 7 days`):X('الأيام السبعة الجاية فاضية','The next 7 days are empty'),'cal',W.map(x=>{const n=onDay(x);return `<button class="ms ${iso(x)===iso(d)?'today':''}" data-a="openDay" data-v="${iso(x)}"><span class="nm2">${x.toLocaleDateString(LOC(),{weekday:'short'})}</span><span class="big">${n.length||'·'}</span><span class="tm">${x.getDate()}</span></button>`}),'','')}
@@ -825,6 +848,7 @@ function meV(){const c=AI.cfg();
  <p class="demo">BAZZA — ${X('نسخة تجريبية · الفكرة والتطوير: عبدالرحمن الفهد','trial version · Idea & development: Abdulrahman Al-Fahad')}<br><span class="fakkah" style="margin-top:6px;color:var(--ink)">${NOTCH}FIKKHA</span></p>`}
 // ---------- النوافذ ----------
 function renderSheet(){const el=$('#sheet');if(!sheet){el.innerHTML='';return}
+ if(sheet.t==='search'){el.innerHTML=searchV();return}
  if(sheet.t==='approve'){el.innerHTML=approveV();return}
  const c=sheet.t==='compose'?composeSheet():sheet.t==='reply'?replySheet():sheet.t==='draft'?draftSheet():sheet.t==='plat'?platSheet():sheet.t==='notifs'?notifSheet():sheet.t==='notice'?`<h3>${X('تنويه ودي','A friendly note')}</h3><p style="color:var(--muted);line-height:1.8;margin:0 0 12px">${NOTICE()}</p><button class="btn" data-a="closeSheet">${X('تمام','OK')}</button>`:'';
  if(!c){sheet=null;el.innerHTML='';return}
@@ -1042,6 +1066,64 @@ function card(){const a=acct();return `<div class="fkg-card"><b>${GT('الحسا
 if(!acct()&&!guest())show();
 return {card,show,acct,redraw:draw};})();
 
+/* ===== البحث داخل التطبيق: مسوداتك + المنصات + الأقسام والإعدادات ===== */
+const nz=v=>norm(String(v==null?'':v).replace(/[ً-ْٰـ]/g,'')).replace(/ٱ/g,'ا').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/\s+/g,' ').trim();
+const sScore=(q,title,rest)=>{const ws=nz(q).split(' ').filter(Boolean);if(!ws.length)return 0;const t=nz(title),all=t+' '+nz(rest);if(!ws.every(w=>all.includes(w)||(w.length>4&&w.startsWith('ال')&&all.includes(w.slice(2)))))return 0;const q0=ws.join(' ');return t.startsWith(q0)?3:t.includes(q0)?2:1};
+const goMe=sel=>()=>{sheet=null;tab='me';armed='';render();setTimeout(()=>{const el=$(sel);const r=el&&(el.closest('.set,.card,details,.fkg-card')||el);if(r){r.scrollIntoView({block:'center',behavior:'smooth'});r.classList.remove('srhl');void r.offsetWidth;r.classList.add('srhl')}},60)};
+const goTab=v=>()=>A.tab(v);
+const PKW={instagram:'انستقرام انستا انستغرام ريلز ستوري insta reels story',tiktok:'تيك توك تيكتوك فيديو tik tok video',x:'اكس تويتر تغريده twitter tweet',threads:'ثريدز threads',facebook:'فيسبوك فيس بوك صفحه fb page',linkedin:'لينكدان لينكد ان وظيفه شركه linked in',youtube:'يوتيوب قناه فيديو yt channel video',snapchat:'سناب شات سناب snap'};
+const SECS=[
+ {ic:'home',c:HUE.new,ar:['الرئيسية','منشور جديد، مسوداتي، التقويم، المنصات'],en:['Home','New post, drafts, calendar, platforms'],k:'رئيسيه home main',go:goTab('home'),q:1},
+ {ic:'layers',c:HUE.drafts,ar:['مسوداتي','كل المسودات والمجدولة والمنشورة'],en:['Drafts','All drafts, scheduled and posted'],k:'مسودات مسوده مجدوله منشوره drafts posts scheduled posted',go:goTab('drafts'),q:1},
+ {ic:'cal',c:HUE.cal,ar:['تقويم المحتوى','منشورات الأسبوع'],en:['Content calendar','This week’s posts'],k:'تقويم جدول جدوله اسبوع مواعيد calendar schedule week plan',go:goTab('cal'),q:1},
+ {ic:'grid',c:HUE.plats,ar:['المنصات','اختار منصاتك وشنو تدعم'],en:['Platforms','Choose platforms and what they support'],k:'منصات منصه حسابات ربط platforms accounts connect',go:goTab('plats'),q:1},
+ {ic:'user',c:'#64748B',ar:['حسابي','الحساب والإعدادات'],en:['Account','Account and settings'],k:'حساب اعدادات ضبط account settings profile',go:goTab('me'),q:1},
+ {ic:'hist',c:'#64748B',ar:['سجل الإجراءات','كل شي سوته بزه'],en:['Action history','Everything Bazza did'],k:'سجل تاريخ اجراءات history log actions',go:goTab('log')},
+ {ic:'bell',c:'#F59E0B',ar:['التنبيهات','منشورات قرب وقتها'],en:['Alerts','Posts due soon'],k:'تنبيهات تنبيه اشعارات notifications alerts',go:()=>A.notifs()},
+ {ic:'pen',c:HUE.new,ar:['منشور جديد','اكتب فكرتك وبزه تكتب الكابشن'],en:['New post','Write an idea and Bazza writes captions'],k:'منشور جديد بوست كابشن اكتب فكره new post caption write idea',go:()=>A.compose('type')},
+ {ic:'paste',c:HUE.new,ar:['الصق فكرة','من الحافظة'],en:['Paste an idea','From the clipboard'],k:'الصق لصق paste clipboard',go:()=>A.compose('paste')},
+ {ic:'image',c:HUE.new,ar:['منشور بالصور','اختار صور أو فيديو'],en:['Post with media','Pick photos or video'],k:'صور صوره فيديو وسائط media photo image video',go:()=>A.compose('media')},
+ {ic:'reply',c:HUE.drafts,ar:['رد على تعليق','بزه تقترح ردود'],en:['Reply to a comment','Bazza suggests replies'],k:'رد ردود تعليق رساله reply comment message dm',go:()=>A.reply()},
+ {ic:'user',c:'#64748B',ar:['اسمك','غيّر اسمك'],en:['Your name','Change your name'],k:'اسم الاسم name',go:goMe('#setName')},
+ {ic:'globe',c:'#64748B',ar:['اللغة','العربية / English'],en:['Language','Arabic / English'],k:'لغه عربي انجليزي language english arabic',go:goMe('[data-a="setLang"]')},
+ {ic:'moon',c:'#64748B',ar:['الوضع','تلقائي، صباحي، مسائي'],en:['Appearance','Auto, light, dark'],k:'وضع ليلي مسائي صباحي ثيم مظهر الوان dark light theme mode appearance',go:goMe('[data-a="setTheme"]')},
+ {ic:'spark',c:'#64748B',ar:['الذكاء الاصطناعي','Gemini أو التجريبي'],en:['AI provider','Gemini or demo'],k:'ذكاء اصطناعي جيميناي تجريبي خادم ai gemini demo worker provider',go:goMe('[data-a="setAI"]')},
+ {ic:'shield',c:'#64748B',ar:['حسابك وتسجيل الخروج','الدخول بالبريد أو ضيف'],en:['Account & sign out','Email sign-in or guest'],k:'تسجيل خروج دخول بريد ضيف حساب sign out login email guest account',go:goMe('.fkg-card')},
+ {ic:'layers',c:'#64748B',ar:['بيانات تجريبية','تحميل أمثلة'],en:['Sample data','Load examples'],k:'تجريبيه امثله ديمو sample demo data',go:goMe('[data-a="loadDemo"]')},
+ {ic:'spark',c:'#64748B',ar:['عرض الانترو','شنو هي بزه'],en:['Replay the intro','What is Bazza'],k:'انترو مقدمه شرح intro tutorial about',go:goMe('[data-a="replay"]')},
+ {ic:'shield',c:'#64748B',ar:['التنويه','نسخة تجريبية'],en:['The note','Trial version'],k:'تنويه ملاحظه notice note disclaimer',go:()=>A.showNotice()},
+ {ic:'trash',c:'#DC2626',ar:['حذف كل البيانات','يبدأ من جديد'],en:['Delete all data','Start over'],k:'حذف البيانات مسح الكل delete wipe reset data',go:goMe('[data-a="wipe"]')}];
+let srAll='';
+const dSub=d=>[P[d.plat].n,d.kind==='reply'?X('رد','Reply'):'',SC[d.status]?X(SC[d.status][0],SC[d.status][1]):'',d.when?fmtDT(d.when):''].filter(Boolean).join(' · ');
+const dTitle=d=>(d.text||d.src||'').replace(/\s+/g,' ').trim().slice(0,90)||P[d.plat].n;
+function srItems(q){const out={data:[],plats:[],secs:[]};const so=(a,b)=>b.sc-a.sc||a.i-b.i;
+ S.drafts.forEach((d,i)=>{if(d.status==='cancel'||!P[d.plat])return;const sc=sScore(q,dTitle(d),[d.text,d.src,P[d.plat].n,PKW[d.plat],dSub(d),SC[d.status]?SC[d.status].join(' '):'',d.kind==='reply'?'رد reply':'منشور post'].join(' '));if(sc)out.data.push({sc,i,d})});
+ Object.keys(P).forEach((k,i)=>{const sc=sScore(q,P[k].n,PKW[k]+' '+k+' '+P[k].req.join(' ')+' منصه platform');if(sc)out.plats.push({sc,i,k})});
+ SECS.forEach((s,i)=>{const L=X(s.ar,s.en),O=S.lang==='en'?s.ar:s.en;const sc=sScore(q,L[0]+' '+O[0],L[1]+' '+O[1]+' '+s.k);if(sc)out.secs.push({sc,i,s})});
+ out.data.sort(so);out.plats.sort(so);out.secs.sort(so);return out}
+const srRow=(a,v,ic,c,t,sub,ink)=>`<button class="sr" data-a="${a}" data-v="${v}"><span class="si2" style="background:${c}${ink?';color:'+ink:''}">${ic}</span><span class="st2"><b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span></button>`;
+const pIc=k=>`<b style="font:800 12px Montserrat,sans-serif">${esc(P[k].g)}</b>`;
+function srResults(q){q=String(q||'');const out=[];
+ if(!q.trim()){out.push(`<p class="sg">${X('روابط سريعة','Quick links')}</p>`);SECS.forEach((s,i)=>{if(s.q){const L=X(s.ar,s.en);out.push(srRow('srGo',i,I[s.ic],s.c,L[0],L[1]))}});
+  const rec=S.drafts.filter(d=>d.status!=='cancel'&&P[d.plat]).sort((a,b)=>b.at-a.at).slice(0,4);if(rec.length){out.push(`<p class="sg">${X('آخر مسوداتك','Recent drafts')}</p>`);rec.forEach(d=>out.push(srRow('srItem',d.id,pIc(d.plat),P[d.plat].c,dTitle(d),dSub(d),P[d.plat].ink)))}
+  return out.join('')}
+ const r=srItems(q);
+ const grp=(key,title,arr,f)=>{if(!arr.length)return;out.push(`<p class="sg">${title}</p>`);const lim=srAll===key?999:8;arr.slice(0,lim).forEach(f);if(arr.length>lim)out.push(`<button class="sr smore" data-a="srAll" data-v="${key}">${X('عرض الكل','Show all')} (${arr.length})</button>`)};
+ grp('data',X('بياناتك','Your drafts'),r.data,({d})=>out.push(srRow('srItem',d.id,pIc(d.plat),P[d.plat].c,dTitle(d),dSub(d),P[d.plat].ink)));
+ grp('plats',X('المنصات','Platforms'),r.plats,({k})=>out.push(srRow('srPlat',k,pIc(k),P[k].c,P[k].n,(S.plats.includes(k)?X('من منصاتك · ','In your platforms · '):'')+X(P[k].req[0],P[k].req[1]),P[k].ink)));
+ grp('secs',X('الأقسام والإعدادات','Sections & settings'),r.secs,({s,i})=>{const L=X(s.ar,s.en);out.push(srRow('srGo',i,I[s.ic],s.c,L[0],L[1]))});
+ if(!out.length)return `<div class="snone">${X(`ما لقينا شي لـ «<b>${esc(q)}</b>»<br>جرّب كلمة ثانية، أو اسم منصة مثل «انستقرام»، أو «مسودة»، «اللغة»`,`Nothing found for “<b>${esc(q)}</b>”<br>Try another word, a platform like “Instagram”, or “draft”, “language”`)}</div>`;
+ return out.join('')}
+function searchV(){return `<div class="sheet-bg srbg" data-a="closeBg"><div class="sheet srs" role="dialog" aria-label="${X('بحث','Search')}"><div class="sbar">${I.search}<input id="srQ" type="search" dir="auto" autocomplete="off" enterkeyhint="go" placeholder="${X('دوّر في بزه…','Search Bazza…')}" value="${esc(sheet.q||'')}"><button class="sx" data-a="closeSheet" aria-label="${X('إغلاق','Close')}">${I.x}</button></div><div class="sres" id="srRes">${srResults(sheet.q||'')}</div></div></div>`}
+Object.assign(A,{
+ search(){srAll='';sheet={t:'search',q:''};renderSheet();setTimeout(()=>{const i=$('#srQ');i&&i.focus()},40)},
+ srAll(v){srAll=v;const r=$('#srRes');if(r)r.innerHTML=srResults(sheet&&sheet.q)},
+ srItem(id){sheet=null;renderSheet();A.openDraft(id)},
+ srPlat(k){sheet=null;if(tab!=='plats'){tab='plats';render()}A.openPlat(k)},
+ srGo(i){const s=SECS[+i];if(!s)return;sheet=null;renderSheet();s.go()}});
+let srT=null;
+document.addEventListener('input',e=>{if(e.target.id!=='srQ'||!sheet||sheet.t!=='search')return;sheet.q=e.target.value;clearTimeout(srT);srT=setTimeout(()=>{srAll='';const r=$('#srRes');if(r)r.innerHTML=srResults(sheet&&sheet.q)},120)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='srQ'){e.preventDefault();clearTimeout(srT);const r=$('#srRes');if(!r)return;r.innerHTML=srResults(e.target.value);const f=r.querySelector('.sr:not(.smore)');if(f)f.click()}});
 
 render();startSplash();
 }
